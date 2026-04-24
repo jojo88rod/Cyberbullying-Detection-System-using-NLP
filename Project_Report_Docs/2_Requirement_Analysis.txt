@@ -1,0 +1,28 @@
+### 2. REQUIREMENT ANALYSIS
+
+#### 2.1 PROBLEM DEFINITION
+Cyberbullying is a pervasive issue causing significant psychological harm. Current social media platforms often rely on reactive reporting mechanisms, forcing victims to suffer abuse before action is taken. There is a critical need for a proactive, intelligent system that can not only identify harmful content in real-time but also warn offenders, filter threats, and empathetically guide victims on how to respond and report the abuse.
+
+#### 2.2 SOFTWARE DEVELOPMENT MODEL
+**2.2.1 WATERFALL MODEL**
+Given the clearly defined requirements and the structured nature of this academic/project environment, the Waterfall model was adopted. This sequential design process allowed for systematic progression through conception, requirement initiation, design, code construction, machine learning training, system testing, deployment, and maintenance. It ensured the complex NLP models were fully functional before being integrated into the frontend dashboard.
+
+#### 2.3 REQUIREMENT ANALYSIS: DEFINITION
+Requirement Analysis is the critical process of determining the specific needs, expectations, and constraints of a software project. It involves a deep dive into what the stakeholders (users/administrators) require from the system and what technical boundaries must be respected to ensure the software's success. 
+
+#### 2.4 REQUIREMENT SPECIFICATION: PROPOSED SYSTEM
+The proposed system, CyberGuard, intercepts or receives text data—either entered manually via the dashboard or fetched dynamically from linked social media accounts. It processes this text through a Natural Language Processing (NLP) pipeline that involves text cleaning, punctuation stripping, tokenization, and TF-IDF vectorization. The system then classifies the text using a Machine Learning algorithm alongside a hybrid emotion-detection rule engine. It returns a structured response including the threat classification (e.g., Safe, Harassment, Threats), its confidence score, and actionable advice.
+
+#### 2.5 PROJECT PLANNING
+The project was divided into core phases: Environment Setup, Database Schema Definition, ML Model Training, Backend Route Development, Frontend UI/UX Integration, Social Media API Simulation, and final System Testing.
+
+#### 2.6 PROJECT SCHEDULLING
+1. CyberGuard was developed over a 12-week timeline, beginning with intensive Requirement Analysis and specialized Machine Learning model training.
+2. The intermediate phase focused on building the Flask backend, SQLite database integration, and social media API simulation engines.
+3. The final stage involved UI/UX design with modern aesthetics, comprehensive system testing, and automated deployment for the final demonstration.
+
+#### 2.7.7 CONSTRAINTS
+Technological constraints (Flask/SQLite), API and Integration constraints (Simulation Layer), Algorithmic and Data constraints (NLP accuracy), and Operational constraints (Localhost deployment).
+
+#### FEASIBILITY STUDY
+Economic, Technical, Operational, Behavioural, and Schedule feasibility were all assessed as positive for this project scope.

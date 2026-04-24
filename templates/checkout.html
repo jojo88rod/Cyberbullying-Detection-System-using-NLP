@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | CyberGuard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Load clean fonts for the checkout experience -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Override global dark theme for this specific trusted payment page */
+        :root {
+            --stripe-bg: #ffffff;
+            --stripe-text: #1a1f36;
+            --stripe-muted: #697386;
+            --stripe-input-bg: #f7f8f9;
+            --stripe-border: #e3e8ee;
+            --stripe-primary: #0070f3; /* Matching standard Stripe/Trusted blue */
+            --stripe-shadow: rgba(0, 0, 0, 0.08);
+        }
+
+        body.checkout-light {
+            background-color: #f6f9fc !important;
+            color: var(--stripe-text) !important;
+            font-family: 'Inter', -apple-system, sans-serif !important;
+        }
+
+        .checkout-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 80px 20px;
+        }
+
+        /* Breadcrumbs */
+        .breadcrumbs {
+            display: flex;
+            gap: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .breadcrumbs span { color: var(--stripe-muted); }
+        .breadcrumbs .active { color: var(--stripe-text); border-bottom: 1.5px solid var(--stripe-text); }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        /* Form Sections */
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--stripe-text);
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .stripe-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--stripe-input-bg);
+            border: 1px solid var(--stripe-border);
+            border-radius: 8px;
+            font-size: 1rem;
+            color: var(--stripe-text);
+            transition: border-color 0.2s;
+        }
+
+        .stripe-input:focus {
+            outline: none;
+            border-color: var(--stripe-primary);
+            box-shadow: 0 0 0 4px rgba(0, 112, 243, 0.1);
+        }
+
+        /* Payment Method List (matches reference image) */
+        .payment-methods {
+            border: 1px solid var(--stripe-border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .payment-method-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--stripe-border);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .payment-method-item:last-child { border-bottom: none; }
+        .payment-method-item.selected { border: 2px solid var(--stripe-primary); background: #f0f7ff; margin: -1px; position: relative; z-index: 2; }
+
+        .method-info { display: flex; align-items: center; gap: 15px; }
+        .method-brand { font-weight: 600; font-size: 0.9rem; color: var(--stripe-text); }
+        .method-number { font-size: 0.9rem; color: var(--stripe-muted); letter-spacing: 1px; }
+
+        .method-actions { display: flex; align-items: center; gap: 10px; color: #a3acb9; }
+
+        /* Summary Card */
+        .summary-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px var(--stripe-shadow);
+            border: 1px solid var(--stripe-border);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            color: var(--stripe-muted);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid var(--stripe-border);
+        }
+
+        .total-label { font-size: 1.1rem; font-weight: 700; color: var(--stripe-text); }
+        .total-amount { font-size: 1.4rem; font-weight: 800; color: var(--stripe-text); }
+
+        .btn-pay {
+            width: 100%;
+            padding: 16px;
+            background: var(--stripe-primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-top: 25px;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn-pay:hover { opacity: 0.9; }
+        .btn-pay:active { transform: scale(0.98); }
+
+        /* Overlay */
+        .hidden { display: none !important; }
+        #processingOverlay {
+            position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.9);
+            z-index: 1000; display:flex; flex-direction:column; align-items:center; justify-content:center;
+            backdrop-filter: blur(5px);
+        }
+
+        .spinner {
+            width: 40px; height: 40px; border: 3px solid rgba(0,0,0,0.1); border-top-color: var(--stripe-primary);
+            border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+
+<body class="checkout-light">
+    <!-- No global header or background-globes here to keep it focused -->
+    <div class="checkout-container">
+        <div class="breadcrumbs">
+            <span>Cart</span>
+            <span>&rarr;</span>
+            <span class="active">Checkout</span>
+        </div>
+
+        <div class="checkout-grid">
+            <!-- Left Side: Forms -->
+            <div>
+                <div class="form-group">
+                    <h2 class="section-title">Contact info</h2>
+                    <input type="email" placeholder="sara@email.com" class="stripe-input" required id="contactEmail">
+                </div>
+
+                <div class="form-group">
+                    <h2 class="section-title">Payment</h2>
+                    <div class="payment-methods">
+                        <div class="payment-method-item selected">
+                            <div class="method-info">
+                                <i data-lucide="credit-card" style="color: #5865F2;"></i>
+                                <span class="method-brand">VISA</span>
+                                <span class="method-number">&bull;&bull;&bull;&bull; 4242</span>
+                            </div>
+                            <div class="method-actions">
+                                <span>link</span>
+                                <i data-lucide="more-vertical" style="width:16px;"></i>
+                            </div>
+                        </div>
+                        <div class="payment-method-item">
+                            <div class="method-info">
+                                <i data-lucide="credit-card" style="color: #EB001B;"></i>
+                                <span class="method-brand">MASTERCARD</span>
+                                <span class="method-number">&bull;&bull;&bull;&bull; 5252</span>
+                            </div>
+                            <div class="method-actions">
+                                <span>link</span>
+                                <i data-lucide="more-vertical" style="width:16px;"></i>
+                            </div>
+                        </div>
+                        <div class="payment-method-item">
+                            <div class="method-info">
+                                <i data-lucide="credit-card" style="color: #EB001B;"></i>
+                                <span class="method-brand">MASTERCARD</span>
+                                <span class="method-number">&bull;&bull;&bull;&bull; 5999</span>
+                            </div>
+                            <div class="method-actions">
+                                <i data-lucide="more-vertical" style="width:16px;"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px; color: var(--stripe-primary); font-weight: 600; cursor: pointer; font-size: 0.95rem;">
+                        New payment method
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Summary Card -->
+            <div>
+                <div class="summary-card">
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span id="subtotalPrice">$39.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span>Free</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="total-label">Total</span>
+                        <div style="text-align: right;">
+                            <span class="total-amount" id="summaryTotal">$39.00</span>
+                            <span style="font-size: 0.9rem; color: var(--stripe-muted); font-weight: 600; margin-left: 5px;">/ mo</span>
+                        </div>
+                    </div>
+                    <button class="btn-pay" id="payBtn">Pay and subscribe</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="processingOverlay" class="hidden">
+        <div class="spinner"></div>
+        <p style="margin-top: 15px; font-weight: 600;">Processing secure payment...</p>
+    </div>
+
+    <!-- Re-using existing success modal logic but restyled -->
+    <div id="successModal" class="hidden" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.98); display:flex; align-items:center; justify-content:center; z-index: 2000;">
+        <div style="text-align:center; max-width: 400px; padding: 40px;">
+            <div style="width: 80px; height: 80px; background: #10b981; border-radius: 50%; color: white; display:flex; align-items:center; justify-content:center; margin: 0 auto 30px;">
+                <i data-lucide="check" style="width:40px; height:40px;"></i>
+            </div>
+            <h2 style="font-size: 1.8rem; margin-bottom: 10px;">Payment successful!</h2>
+            <p style="color: var(--stripe-muted); line-height: 1.6; margin-bottom:30px;">
+                Your subscription to our <strong><span id="planName">Pro</span></strong> plan is now active.
+            </p>
+            <a href="/user_dashboard" class="btn-pay" style="display: block; text-decoration: none; text-align: center;">Go to Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Plan data from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const plan = urlParams.get('plan') || 'pro';
+        const planData = {
+            'free': { name: 'Basic', price: '$0.00' },
+            'pro': { name: 'Pro Protection', price: '$19.99' },
+            'enterprise': { name: 'Enterprise Elite', price: '$99.00' }
+        };
+        const selected = planData[plan] || planData['pro'];
+
+        document.getElementById('subtotalPrice').textContent = selected.price;
+        document.getElementById('summaryTotal').textContent = selected.price;
+        document.getElementById('planName').textContent = selected.name;
+
+        // Payment logic
+        document.getElementById('payBtn').addEventListener('click', async () => {
+            document.getElementById('processingOverlay').classList.remove('hidden');
+            
+            try {
+                // Mock API calls
+                await fetch('/api/create-payment-intent', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plan: plan })
+                });
+
+                setTimeout(async () => {
+                    await fetch('/api/payment-success', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ plan: plan })
+                    });
+                    
+                    document.getElementById('processingOverlay').classList.add('hidden');
+                    document.getElementById('successModal').classList.remove('hidden');
+                    lucide.createIcons();
+                }, 1500);
+            } catch (e) {
+                alert("Error: " + e.message);
+                document.getElementById('processingOverlay').classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+
+</html>

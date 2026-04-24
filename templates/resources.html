@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard | Educational Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="background-globes">
+        <div class="cyber-grid"></div>
+        <div class="globe globe-1"></div>
+        <div class="globe globe-2"></div>
+    </div>
+
+    <header>
+        <nav>
+            <div class="logo">CyberGuard</div>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/resources" style="color: var(--accent-color);">Resources</a>
+                <a href="/login" class="btn-primary">Admin Login</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <h1 class="gradient-text">Educational Portal</h1>
+            <p class="subtitle">Creating a safer digital community through awareness and support.</p>
+        </section>
+
+        <section class="resources-grid">
+            <div class="glass-card resource-item">
+                <i data-lucide="shield-check" class="resource-icon"></i>
+                <h3>Protecting Yourself</h3>
+                <p>Learn how to secure your accounts and use privacy settings effectively on major platforms.</p>
+                <ul class="resource-links">
+                    <li><a href="#">Two-Factor Authentication</a></li>
+                    <li><a href="#">Blocking & Muting Guide</a></li>
+                    <li><a href="#">Privacy Audit Checklist</a></li>
+                </ul>
+            </div>
+
+            <div class="glass-card resource-item">
+                <i data-lucide="help-circle" class="resource-icon"></i>
+                <h3>How to Report</h3>
+                <p>Step-by-step guides for reporting harassment on social media and gaming platforms.</p>
+                <ul class="resource-links">
+                    <li><a href="#">Reporting on Instagram/FB</a></li>
+                    <li><a href="#">Twitter/X Safety Center</a></li>
+                    <li><a href="#">Discord Trust & Safety</a></li>
+                </ul>
+            </div>
+
+            <div class="glass-card resource-item">
+                <i data-lucide="heart" class="resource-icon"></i>
+                <h3>Get Support</h3>
+                <p>Connect with professional organizations and helplines dedicated to mental health and safety.</p>
+                <ul class="resource-links">
+                    <li><a href="#">StopBullying.gov</a></li>
+                    <li><a href="#">Crisis Text Line</a></li>
+                    <li><a href="#">The Trevor Project</a></li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .resource-item {
+            text-align: left;
+            transition: 0.3s;
+        }
+
+        .resource-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+        }
+
+        .resource-icon {
+            width: 48px;
+            height: 48px;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+
+        .resource-item h3 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .resource-links {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .resource-links li {
+            margin-bottom: 10px;
+        }
+
+        .resource-links a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .resource-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

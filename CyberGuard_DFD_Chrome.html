@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard | Interactive DFD</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            fontFamily: 'Outfit, sans-serif'
+        });
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent-color: #38bdf8;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 0;
+            background: linear-gradient(135deg, #38bdf8 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        h2 {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 0;
+            color: var(--accent-color);
+        }
+
+        .mermaid {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        .footer {
+            text-align: center;
+            opacity: 0.5;
+            margin-top: 40px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>CyberGuard Systems Data Flow</h1>
+            <p>Interactive Architecture Visualization</p>
+        </header>
+
+        <div class="section">
+            <h2>🔄 Path of Analysis</h2>
+            <div class="mermaid">
+                graph TD
+                User((User)) -->|Submits Text| WebUI[Frontend UI]
+                WebUI -->|POST /analyze| Backend{Flask API}
+
+                Backend -->|Text Data| MLModel[NLP Engine / ML Model]
+                MLModel -->|Result + Sentiment| Backend
+
+                Backend -->|Write Log| DB[(SQLite Database)]
+                DB -->|Fetch History| Backend
+                Backend -->|JSON Response| WebUI
+
+                User -->|OAuth Authorize| Platforms[Social Platforms]
+                Platforms -->|Callback Code| Backend
+                Backend -->|Update Profile| DB
+
+                style User fill:#38bdf8,stroke:#fff,color:#000
+                style MLModel fill:#10b981,stroke:#fff,color:#000
+                style DB fill:#f59e0b,stroke:#fff,color:#000
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔐 Authentication Sequence</h2>
+            <div class="mermaid">
+                sequenceDiagram
+                participant U as User
+                participant F as Frontend
+                participant B as Backend
+                participant D as DB
+
+                U->>F: Enter Credentials
+                F->>B: POST /login or /register
+                B->>D: Query/Insert User
+                D-->>B: User Data
+                B->>B: Validate & Create Session
+                B-->>F: Redirect to Dashboard
+                F->>B: GET /api/user_stats
+                B->>D: Query DetectionHistory
+                D-->>B: Count / Records
+                B-->>F: Render Dashboard
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🛡️ Social Link Handshake</h2>
+            <div class="mermaid">
+                graph LR
+                A[Dashboard] -->|Redirect| B[Auth Portal]
+                B -->|User Allows| C[Callback Route]
+                C -->|Extract Handle| D[Python Logic]
+                D -->|Update handles| E[(User Data Store)]
+                E -->|Sync Status| A
+
+                style A fill:#38bdf8,stroke:#fff,color:#000
+                style B fill:#ec4899,stroke:#fff,color:#000
+            </div>
+        </div>
+
+        <div class="footer">
+            CyberGuard Platform Engineering v2.0 • 2026
+        </div>
+    </div>
+
+</body>
+
+</html>

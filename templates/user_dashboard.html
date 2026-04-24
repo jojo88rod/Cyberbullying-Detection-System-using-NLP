@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard | User Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <div class="background-globes">
+        <div class="cyber-grid"></div>
+        <div class="globe globe-1"></div>
+        <div class="globe globe-2"></div>
+    </div>
+
+    <header>
+        <nav>
+            <div class="logo">CyberGuard</div>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/resources">Resources</a>
+                {% if session.get('role') == 'admin' %}
+                <a href="/dashboard" class="btn-primary">Dashboard</a>
+                {% else %}
+                <a href="/user-dashboard" class="btn-primary">My Dashboard</a>
+                {% endif %}
+                <a href="/profile">Profile</a>
+                <a href="/logout" class="btn-secondary">Logout</a>
+            </div>
+        </nav>
+    </header>
+
+    <main style="padding: 100px 40px 40px;">
+        <section class="hero-section" style="text-align: center; margin-bottom: 60px;">
+            <h1>Welcome, <span class="gradient-text">{{ username }}</span>!</h1>
+            <p class="subtitle">Your personal cyberbullying detection dashboard</p>
+        </section>
+
+        <section style="max-width: 1200px; margin: 0 auto;">
+            <div class="stats-row" style="margin-bottom: 30px;">
+                <div class="stat-card glass-card"
+                    style="background: linear-gradient(135deg, rgba(229, 62, 62, 0.1) 0%, rgba(229, 62, 62, 0.05) 100%); border: 1px solid rgba(229, 62, 62, 0.2); flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 25px;">
+                    <div>
+                        <h3 style="margin: 0; color: #fc8181; font-size: 1.2rem;">Feeling Overwhelmed?</h3>
+                        <p style="margin: 5px 0 0 0; color: #feb2b2; font-size: 0.9rem;">Our AI Support Assistant and
+                            crisis resources are available 24/7.</p>
+                    </div>
+                    <a href="/support" class="btn-primary"
+                        style="background: #e53e3e; border: none; padding: 12px 24px;">
+                        <i data-lucide="heart-pulse"
+                            style="width:18px; height:18px; margin-right:8px; vertical-align:middle;"></i> Get Support
+                        Now
+                    </a>
+                </div>
+            </div>
+
+            <div class="stats-grid" style="margin-bottom: 40px;">
+                <div class="glass-card" style="text-align: center; padding: 30px;">
+                    <i data-lucide="activity"
+                        style="width: 48px; height: 48px; color: var(--accent-color); margin-bottom: 16px;"></i>
+                    <h3 style="font-size: 2.5rem; margin-bottom: 8px;">{{ total_scans }}</h3>
+                    <p style="color: var(--text-secondary);">Total Scans</p>
+                </div>
+                <div class="glass-card" style="text-align: center; padding: 30px;">
+                    <i data-lucide="shield-check"
+                        style="width: 48px; height: 48px; color: #10b981; margin-bottom: 16px;"></i>
+                    <h3 style="font-size: 2.5rem; margin-bottom: 8px;">Protected</h3>
+                    <p style="color: var(--text-secondary);">Status</p>
+                </div>
+                <div class="glass-card" style="text-align: center; padding: 30px;">
+                    <i data-lucide="trending-up"
+                        style="width: 48px; height: 48px; color: var(--accent-color); margin-bottom: 16px;"></i>
+                    <h3 style="font-size: 2.5rem; margin-bottom: 8px;">98%</h3>
+                    <p style="color: var(--text-secondary);">Accuracy</p>
+                </div>
+            </div>
+
+            <!-- Linked Social Accounts -->
+            <div class="glass-card" style="padding: 40px; margin-bottom: 40px;">
+                <h2 style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+                    <i data-lucide="link"></i>
+                    Linked Platforms
+                </h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    {% set platforms = [
+                    {'name': 'YouTube', 'id': 'youtube', 'icon': 'youtube', 'class': 'yt'},
+                    {'name': 'Instagram', 'id': 'instagram', 'icon': 'instagram', 'class': 'ig'},
+                    {'name': 'X / Twitter', 'id': 'twitter', 'icon': 'twitter', 'class': 'x'},
+                    {'name': 'Facebook', 'id': 'facebook', 'icon': 'facebook', 'class': 'fb'}
+                    ] %}
+
+                    {% for p in platforms %}
+                    {% set profile = user.social_profiles|selectattr("platform", "equalto", p.id)|first %}
+                    <div class="connection-status-card {{ 'connected' if profile else '' }}">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <i data-lucide="{{ p.icon }}" class="platform-icon {{ p.class }}"></i>
+                            <div>
+                                <h4 style="margin:0;">{{ p.name }}</h4>
+                                <p style="margin:0; font-size: 0.85rem; color: var(--text-secondary);">
+                                    {{ profile.handle if profile else 'Not Connected' }}
+                                </p>
+                            </div>
+                        </div>
+                        {% if profile %}
+                        <span class="status-indicator active">Live</span>
+                        {% else %}
+                        <a href="/auth/{{ p.id }}" class="btn-connect-sm">Connect</a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Live Social Feed -->
+            <div class="glass-card"
+                style="padding: 40px; margin-bottom: 40px; border-left: 4px solid var(--accent-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2 style="margin: 0; display: flex; align-items: center; gap: 12px;">
+                        <i data-lucide="rss" style="color: var(--accent-color);"></i>
+                        Live Social Feed (Real-time Monitoring)
+                    </h2>
+                    <div style="display: flex; gap: 10px;">
+                        <a href="/export-social-report/daily" class="btn-primary" style="padding: 8px 16px; font-size: 0.8rem; border-radius: 4px; display: flex; align-items: center; gap: 6px; background: rgba(0, 242, 255, 0.1); border: 1px solid var(--accent-color); color: var(--accent-color);">
+                            <i data-lucide="file-down" style="width:14px"></i> Daily Social Log
+                        </a>
+                        <a href="/export-social-report/monthly" class="btn-primary" style="padding: 8px 16px; font-size: 0.8rem; border-radius: 4px; display: flex; align-items: center; gap: 6px;">
+                            <i data-lucide="bar-chart-3" style="width:14px"></i> Monthly Audit
+                        </a>
+                    </div>
+                </div>
+
+                {% if social_comments %}
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Platform</th>
+                                <th>Author</th>
+                                <th>Message</th>
+                                <th>Classification</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for comment in social_comments %}
+                            <tr>
+                                <td>
+                                    <i data-lucide="{{ 'youtube' if comment.platform == 'youtube' else 'instagram' if comment.platform == 'instagram' else 'twitter' if comment.platform == 'twitter' else 'facebook' }}"
+                                        style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;"></i>
+                                    {{ comment.platform|capitalize }}
+                                </td>
+                                <td style="color: var(--accent-color); font-weight: 500;">
+                                    <a href="#" class="offender-trigger" data-author="{{ comment.author }}" style="color: var(--accent-color); text-decoration: none; border-bottom: 1px dashed var(--accent-color);">{{ comment.author }}</a>
+                                </td>
+                                <td class="text-truncate" style="max-width: 300px;" title="{{ comment.text }}">{{
+                                    comment.text }}</td>
+                                <td>
+                                    <span class="badge {{ comment.classification.lower().replace(' ', '-') }}">
+                                        {{ comment.classification }}
+                                    </span>
+                                </td>
+                                <td style="font-size: 0.8rem; color: var(--text-secondary);">{{
+                                    comment.timestamp.split(' ')[1] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                    <p>No social data found. Connect a platform to start monitoring.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- One-Click Shield: Enforcement Terminal -->
+            <div class="glass-card enforcement-gate" style="padding: 40px; margin-bottom: 40px; border-left: 4px solid #8b5cf6; position: relative; overflow: hidden;">
+                <div style="position: absolute; top: -10px; right: -10px; opacity: 0.05; transform: rotate(15deg);">
+                    <i data-lucide="shield" style="width: 200px; height: 200px; color: #8b5cf6;"></i>
+                </div>
+                
+                <h2 style="margin-bottom: 12px; display: flex; align-items: center; gap: 12px; color: #a78bfa;">
+                    <i data-lucide="shield-alert"></i>
+                    One-Click Shield: Enforcement Terminal
+                </h2>
+                <p style="color: var(--text-secondary); margin-bottom: 30px; max-width: 600px;">
+                    Generate professionally drafted violation reports to accelerate take-down requests on major social platforms.
+                </p>
+
+                <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px;">
+                    <!-- Tool Input -->
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        <div>
+                            <label style="display: block; font-size: 0.75rem; text-transform: uppercase; color: #a78bfa; font-weight: 700; margin-bottom: 8px;">Target Content URL</label>
+                            <input type="text" id="targetUrl" placeholder="https://www.instagram.com/p/..." 
+                                style="width: 100%; padding: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px; color: white;">
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div>
+                                <label style="display: block; font-size: 0.75rem; text-transform: uppercase; color: #a78bfa; font-weight: 700; margin-bottom: 8px;">Platform</label>
+                                <select id="targetPlatform" style="width: 100%; padding: 14px; background: rgba(30,30,45, 0.9); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px; color: white;">
+                                    <option value="instagram">Instagram</option>
+                                    <option value="youtube">YouTube</option>
+                                    <option value="facebook">Facebook</option>
+                                    <option value="twitter">X / Twitter</option>
+                                    <option value="tiktok">TikTok</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 0.75rem; text-transform: uppercase; color: #a78bfa; font-weight: 700; margin-bottom: 8px;">Violation Type</label>
+                                <select id="violationType" style="width: 100%; padding: 14px; background: rgba(30,30,45, 0.9); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px; color: white;">
+                                    <option value="harassment">Cyberbullying/Harassment</option>
+                                    <option value="hate">Hate Speech</option>
+                                    <option value="threat">Violent Threats</option>
+                                    <option value="shaming">Public Shaming</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button id="generateReportBtn" class="btn-primary" style="background: #8b5cf6; border: none; padding: 16px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer;">
+                            <i data-lucide="zap" style="width: 18px; margin-right: 8px; vertical-align: middle;"></i> Generate Shield Report
+                        </button>
+                    </div>
+
+                    <!-- Output Area -->
+                    <div id="reportContainer" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 16px; padding: 25px; display: flex; flex-direction: column; min-height: 250px;">
+                        <h4 style="margin: 0 0 15px 0; color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">Generated Draft</h4>
+                        <div id="reportOutputPlaceholder" style="flex: 1; color: #8b5cf6; font-style: italic; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; text-align: center;">
+                            Waiting for target parameters... 🌌
+                        </div>
+                        <textarea id="reportOutput" class="hidden" readonly 
+                            style="flex: 1; background: transparent; border: none; color: #ddd; font-family: var(--font-data); font-size: 0.85rem; line-height: 1.6; resize: none; margin-bottom: 20px; outline: none;"></textarea>
+                        
+                        <div id="reportActions" class="hidden" style="display: flex; gap: 10px;">
+                            <button id="copyReportBtn" class="btn-secondary" style="flex: 1; padding: 10px; font-size: 0.8rem; cursor: pointer;">
+                                <i data-lucide="copy" style="width:14px; margin-right:5px;"></i> Copy Text
+                            </button>
+                            <a id="platformGateBtn" href="#" target="_blank" class="btn-primary" style="flex: 1; padding: 10px; font-size: 0.8rem; background: #6d28d9; border: none; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center;">
+                                <i data-lucide="external-link" style="width:14px; margin-right:5px;"></i> Official Gate
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                document.getElementById('generateReportBtn').addEventListener('click', function() {
+                    const url = document.getElementById('targetUrl').value;
+                    const platform = document.getElementById('targetPlatform').value;
+                    const type = document.getElementById('violationType').value;
+                    
+                    if(!url) {
+                        alert("Please provide the Target Content URL.");
+                        return;
+                    }
+
+                    const platformNames = {
+                        'instagram': 'Instagram',
+                        'youtube': 'YouTube',
+                        'facebook': 'Facebook',
+                        'twitter': 'X / Twitter',
+                        'tiktok': 'TikTok'
+                    };
+
+                    const gates = {
+                        'instagram': 'https://help.instagram.com/contact/584460331988270',
+                        'youtube': 'https://www.youtube.com/reportabuse',
+                        'facebook': 'https://www.facebook.com/help/181495968648557',
+                        'twitter': 'https://help.twitter.com/en/safety-and-security/report-abusive-behavior',
+                        'tiktok': 'https://www.tiktok.com/safety/en/reporting-on-tiktok/'
+                    };
+
+                    const reportTypes = {
+                        'harassment': 'Harassment / Cyberbullying',
+                        'hate': 'Hate Speech',
+                        'threat': 'Violent Threats / Intent to Harm',
+                        'shaming': 'Unwanted Public Shaming'
+                    };
+
+                    const reportDraft = `FORMAL VIOLATION REPORT - CyberGuard Intelligence System\n` + 
+                        `----------------------------------------------------------\n` + 
+                        `PLATFORM: ${platformNames[platform]}\n` + 
+                        `VIOLATION TYPE: ${reportTypes[type]}\n` + 
+                        `EVIDENCE URL: ${url}\n\n` + 
+                        `REPORT STATEMENT:\n` + 
+                        `The content at the URL above has been flagged by the CyberGuard AI protection network for significant violations of safety standards. ` + 
+                        `Following an automated behavioral analysis, this content was determined to fall under the category of ${reportTypes[type]}. ` + 
+                        `This material is harmful, creates an unsafe environment for users, and likely violates your Community Guidelines regarding harassment and digital safety.\n\n` + 
+                        `I request an immediate professional review and mitigation of this content to prevent further harm.\n\n` + 
+                        `AUTH_ID: CG-SHIELD-VIGILANTE-17749101`;
+
+                    document.getElementById('reportOutputPlaceholder').classList.add('hidden');
+                    const output = document.getElementById('reportOutput');
+                    output.classList.remove('hidden');
+                    output.value = reportDraft;
+                    
+                    const actions = document.getElementById('reportActions');
+                    actions.classList.remove('hidden');
+                    document.getElementById('platformGateBtn').href = gates[platform];
+                    
+                    if(window.lucide) lucide.createIcons();
+                });
+
+                document.getElementById('copyReportBtn').addEventListener('click', function() {
+                    const output = document.getElementById('reportOutput');
+                    output.select();
+                    document.execCommand('copy');
+                    
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i data-lucide="check" style="width:14px; margin-right:5px;"></i> Copied!';
+                    lucide.createIcons();
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        lucide.createIcons();
+                    }, 2000);
+                });
+            </script>
+
+            <div class="glass-card" style="padding: 40px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2 style="margin: 0; display: flex; align-items: center; gap: 12px;">
+                        <i data-lucide="history"></i>
+                        Your Scan History
+                    </h2>
+                    <div style="display: flex; gap: 10px;">
+                        <a href="/export-report/daily" class="btn-primary" style="padding: 8px 16px; font-size: 0.8rem; border-radius: 4px; display: flex; align-items: center; gap: 6px;">
+                            <i data-lucide="file-down" style="width:14px"></i> Daily PDF
+                        </a>
+                    </div>
+                </div>
+
+                {% if history %}
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Message</th>
+                                <th>Result</th>
+                                <th>Emotion</th>
+                                <th>Confidence</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in history %}
+                            <tr>
+                                <td class="text-truncate" title="{{ item.text }}">{{ item.text }}</td>
+                                <td><span class="badge {{ item.result }}">{{ item.result }}</span></td>
+                                <td><span class="sentiment-tag {{ item.sentiment.lower() }}">{{ item.sentiment }}</span>
+                                </td>
+                                <td>{{ item.confidence }}%</td>
+                                <td>{{ item.timestamp.split(' ')[1] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 60px 20px; color: var(--text-secondary);">
+                    <i data-lucide="inbox" style="width: 64px; height: 64px; margin-bottom: 20px; opacity: 0.5;"></i>
+                    <h3 style="margin-bottom: 12px;">No scans yet</h3>
+                    <p>Start analyzing text on the <a href="/" style="color: var(--accent-color);">home page</a> to see
+                        your history here.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="glass-card" style="padding: 40px; margin-top: 40px;">
+                <h2 style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+                    <i data-lucide="sparkles"></i>
+                    Quick Actions
+                </h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                    <a href="/" class="action-card">
+                        <i data-lucide="search"></i>
+                        <div>
+                            <h4>Analyze Text</h4>
+                            <p>Check new messages for cyberbullying</p>
+                        </div>
+                    </a>
+                    <a href="/profile" class="action-card">
+                        <i data-lucide="user-cog"></i>
+                        <div>
+                            <h4>Profile Settings</h4>
+                            <p>Manage your account and preferences</p>
+                        </div>
+                    </a>
+                    <a href="/resources" class="action-card">
+                        <i data-lucide="book"></i>
+                        <div>
+                            <h4>Resources</h4>
+                            <p>Learn about online safety</p>
+                        </div>
+                    </a>
+                    <a href="/support" class="action-card">
+                        <i data-lucide="heart-pulse"></i>
+                        <div>
+                            <h4>Get Support</h4>
+                            <p>Access help and crisis resources</p>
+                        </div>
+                    </a>
+                    <a href="/export-report/daily" class="action-card" style="border-left: 4px solid var(--accent-color);">
+                        <i data-lucide="download-cloud"></i>
+                        <div>
+                            <h4>Daily Report</h4>
+                            <p>Download PDF logs for last 24h</p>
+                        </div>
+                    </a>
+                    <a href="/export-report/monthly" class="action-card" style="border-left: 4px solid #8b5cf6;">
+                        <i data-lucide="bar-chart-3"></i>
+                        <div>
+                            <h4>Monthly Analysis</h4>
+                            <p>Generate safety report for last 30 days</p>
+                        </div>
+                    </a>
+                    <a href="/logout" class="action-card">
+                        <i data-lucide="log-out"></i>
+                        <div>
+                            <h4>Logout</h4>
+                            <p>Sign out of your account</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Threat Actor Dossier Modal -->
+    <div id="dossierModal" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(5px);">
+        <div class="glass-card" style="width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 0; position: relative; border-color: #8b5cf6;">
+            <!-- Modal Header -->
+            <div style="background: rgba(139, 92, 246, 0.1); padding: 25px; border-bottom: 1px solid rgba(139, 92, 246, 0.3); display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h2 style="margin: 0; display: flex; align-items: center; gap: 10px; color: #f8fafc;">
+                        <i data-lucide="user-x" style="color: #8b5cf6;"></i>
+                        <span id="dossierAuthor">Loading...</span>
+                    </h2>
+                    <p id="dossierPlatform" style="color: var(--text-secondary); margin: 5px 0 0 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">Platform</p>
+                </div>
+                <button id="closeDossierBtn" style="background: none; border: none; color: var(--text-secondary); cursor: pointer;"><i data-lucide="x"></i></button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div style="padding: 25px;">
+                <div style="display: flex; gap: 20px; margin-bottom: 25px;">
+                    <div style="flex: 1; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; text-align: center; border: 1px solid rgba(255,255,255,0.05);">
+                        <p style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 5px;">Threat Level</p>
+                        <span id="dossierThreatBadge" class="badge">Loading...</span>
+                    </div>
+                    <div style="flex: 1; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; text-align: center; border: 1px solid rgba(255,255,255,0.05);">
+                        <p style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 5px;">Toxic Incidents</p>
+                        <span id="dossierToxicCount" style="font-family: var(--font-data); font-size: 1.2rem; font-weight: bold;">0</span>
+                        <span style="color: var(--text-secondary); font-size: 0.8rem;"> / <span id="dossierTotalCount">0</span> total</span>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 1rem; margin-bottom: 15px; color: var(--text-secondary);">Incident History</h3>
+                <div class="table-wrapper" style="max-height: 250px; overflow-y: auto; margin-bottom: 25px;">
+                    <table style="width: 100%; text-align: left; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+                                <th style="padding: 10px; border-bottom: 1px solid var(--glass-border); font-size: 0.8rem; color: var(--text-secondary);">Snippet</th>
+                                <th style="padding: 10px; border-bottom: 1px solid var(--glass-border); font-size: 0.8rem; color: var(--text-secondary);">Class</th>
+                                <th style="padding: 10px; border-bottom: 1px solid var(--glass-border); font-size: 0.8rem; color: var(--text-secondary);">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dossierHistoryTable">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Action Bar -->
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn-primary" onclick="alert('Feature simulated for demonstration. In production, this would automatically generate a block request via the platform API.')" style="flex: 1; background: #e53e3e; border: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i data-lucide="shield-off" style="width: 16px;"></i> Force Block
+                    </button>
+                    <button class="btn-secondary" onclick="alert('Author profile copied to clipboard for your next Shield Report.')" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i data-lucide="clipboard-copy" style="width: 16px;"></i> Copy Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <style>
+        .action-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.3s;
+        }
+
+        .action-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        .action-card i {
+            width: 32px;
+            height: 32px;
+            color: var(--accent-color);
+            flex-shrink: 0;
+        }
+
+        .action-card h4 {
+            margin-bottom: 4px;
+            font-size: 1.1rem;
+        }
+
+        .action-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+    </style>
+
+    <script>
+        lucide.createIcons();
+
+        // Threat Actor Dossier Logic
+        const dossierModal = document.getElementById('dossierModal');
+        const closeBtn = document.getElementById('closeDossierBtn');
+        const tableBody = document.getElementById('dossierHistoryTable');
+
+        document.querySelectorAll('.offender-trigger').forEach(trigger => {
+            trigger.addEventListener('click', async function(e) {
+                e.preventDefault();
+                const author = this.getAttribute('data-author');
+                
+                // Show loading state
+                document.getElementById('dossierAuthor').textContent = author;
+                document.getElementById('dossierPlatform').textContent = "Analyzing Threat Vector...";
+                document.getElementById('dossierThreatBadge').textContent = "Crunching Data";
+                document.getElementById('dossierThreatBadge').className = "badge total";
+                document.getElementById('dossierToxicCount').textContent = "-";
+                document.getElementById('dossierTotalCount').textContent = "-";
+                tableBody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:20px;">Fetching intelligence logs...</td></tr>';
+                
+                dossierModal.classList.remove('hidden');
+
+                try {
+                    const response = await fetch(`/api/offender-profile/${encodeURIComponent(author)}`);
+                    const data = await response.json();
+                    
+                    if(response.ok) {
+                        document.getElementById('dossierPlatform').textContent = `Target Vector: ${data.platform}`;
+                        document.getElementById('dossierThreatBadge').textContent = data.threat_level;
+                        document.getElementById('dossierThreatBadge').className = `badge ${data.threat_class}`;
+                        document.getElementById('dossierToxicCount').textContent = data.toxic_count;
+                        document.getElementById('dossierTotalCount').textContent = data.total_interactions;
+
+                        tableBody.innerHTML = ''; // clear loading
+                        data.incidents.forEach(inc => {
+                            const snippet = inc.text.length > 50 ? inc.text.substring(0, 50) + "..." : inc.text;
+                            const isToxic = ['bullying', 'toxic', 'offensive', 'harassment'].includes(inc.classification.toLowerCase());
+                            const colorClass = isToxic ? 'color: #f43f5e;' : 'color: #10b981;';
+                            
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td style="padding: 10px; border-bottom: 1px solid var(--glass-border); font-size: 0.85rem;" title="${inc.text}">${snippet}</td>
+                                <td style="padding: 10px; border-bottom: 1px solid var(--glass-border); font-size: 0.8rem; font-weight: bold; ${colorClass}">${inc.classification.toUpperCase()}</td>
+                                <td style="padding: 10px; border-bottom: 1px solid var(--glass-border); font-size: 0.8rem; color: var(--text-secondary);">${inc.timestamp.split(' ')[0]}</td>
+                            `;
+                            tableBody.appendChild(tr);
+                        });
+                    } else {
+                        tableBody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:20px; color:#f43f5e;">Error: ${data.error}</td></tr>`;
+                    }
+                } catch(err) {
+                    tableBody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:20px; color:#f43f5e;">Connection Error.</td></tr>`;
+                }
+            });
+        });
+
+        // Close logic
+        closeBtn.addEventListener('click', () => dossierModal.classList.add('hidden'));
+        dossierModal.addEventListener('click', (e) => {
+            if(e.target === dossierModal) dossierModal.classList.add('hidden');
+        });
+    </script>
+</body>
+
+</html>

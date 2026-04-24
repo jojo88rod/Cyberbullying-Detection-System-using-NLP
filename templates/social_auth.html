@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authorize | CyberGuard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .auth-portal {
+            max-width: 400px;
+            width: 90%;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 40px;
+            color: #333;
+            text-align: center;
+        }
+
+        .google-logo {
+            width: 30px;
+            margin-bottom: 20px;
+        }
+
+        .platform-name {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .perm-list {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+
+        .perm-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .btn-allow {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .btn-cancel {
+            background: none;
+            border: none;
+            color: #5f6368;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* Meta/Instagram Specific */
+        .meta-auth {
+            background: #0081fb;
+            color: white;
+        }
+
+        .meta-btn {
+            background: white;
+            color: #0081fb;
+        }
+    </style>
+</head>
+
+<body
+    style="background: #f1f3f4; display:flex; align-items:center; justify-content:center; min-height: 100vh; font-family: 'Roboto', sans-serif;">
+
+    {% set p_low = platform.lower() %}
+    {% if p_low == 'youtube' %}
+    <div class="auth-portal">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_Logo.svg" class="google-logo" alt="Google">
+        <h1 class="platform-name">Sign in with Google</h1>
+        <p style="color: #5f6368; font-size: 0.95rem;">to continue to <strong>CyberGuard</strong></p>
+
+        <div class="perm-list">
+            <p style="font-weight:700; margin-bottom:12px; font-size: 0.85rem; color: #202124;">CyberGuard wants to
+                access your Google Account:</p>
+            <div class="perm-item">
+                <i data-lucide="check-square" style="width:16px; color:#1a73e8;"></i>
+                <span>View your YouTube account</span>
+            </div>
+            <div class="perm-item">
+                <i data-lucide="check-square" style="width:16px; color:#1a73e8;"></i>
+                <span>Manage your YouTube comments</span>
+            </div>
+        </div>
+
+        <p style="font-size: 0.75rem; color: #5f6368; margin-bottom: 30px; line-height: 1.4;">
+            By clicking Allow, you allow this app and Google to use your information in accordance with their respective
+            terms of service and privacy policies.
+        </p>
+
+        <div style="display:flex; justify-content:flex-end;">
+            <button class="btn-cancel" onclick="window.history.back()">Cancel</button>
+            <button class="btn-allow" onclick="finalizeAuth('YouTube')">Allow</button>
+        </div>
+    </div>
+    {% elif p_low == 'instagram' or p_low == 'facebook' %}
+    <div class="auth-portal" style="background: #ffffff; border: 1px solid #ddd;">
+        <div style="margin-bottom: 20px;">
+            {% if p_low == 'instagram' %}
+            <i data-lucide="instagram" style="width:40px; height:40px; color: #E4405F;"></i>
+            {% else %}
+            <i data-lucide="facebook" style="width:40px; height:40px; color: #1877F2;"></i>
+            {% endif %}
+        </div>
+        <h1 class="platform-name" style="font-family: 'Outfit'; color: #262626;">{{ platform }} Integration</h1>
+        <p style="color: #8e8e8e; font-size: 0.9rem;">CyberGuard is requesting to access your account info:</p>
+
+        <div class="perm-list" style="background: #fff; border: 1px solid #efefef;">
+            <div class="perm-item">
+                <i data-lucide="check" style="width:18px; color: #0095f6;"></i>
+                <span>Account and Profile access</span>
+            </div>
+            <div class="perm-item">
+                <i data-lucide="check" style="width:18px; color: #0095f6;"></i>
+                <span>Message moderation permission</span>
+            </div>
+        </div>
+
+        <button class="btn-primary"
+            style="width:100%; padding: 12px; background: #0095f6; border-radius: 4px; box-shadow: none;"
+            onclick="finalizeAuth('{{ platform }}')">
+            Continue as User
+        </button>
+        <button class="btn-cancel" style="margin-top:15px;" onclick="window.history.back()">Not Now</button>
+    </div>
+    {% elif p_low == 'tiktok' %}
+    <div class="auth-portal" style="background: #000000; color: white; border: 1px solid #333;">
+        <i data-lucide="music-2" style="width:45px; height:45px; color: #00f2ea; margin-bottom: 20px;"></i>
+        <h1 class="platform-name" style="color: white; font-family: 'Outfit';">Authorize TikTok</h1>
+        <p style="color: #ccc; font-size: 0.9rem;">CyberGuard wants to link to your TikTok account</p>
+
+        <div class="perm-list" style="background: #111; border: 1px solid #222;">
+            <div class="perm-item" style="color: #ddd;">
+                <i data-lucide="check" style="width:18px; color: #ff0050;"></i>
+                <span>Read your public profile</span>
+            </div>
+            <div class="perm-item" style="color: #ddd;">
+                <i data-lucide="check" style="width:18px; color: #ff0050;"></i>
+                <span>Moderate live stream comments</span>
+            </div>
+        </div>
+
+        <button class="btn-primary"
+            style="width:100%; padding: 12px; background: #ff0050; border-radius: 4px; border: none; font-weight: 700;"
+            onclick="finalizeAuth('TikTok')">
+            Authorize CyberGuard
+        </button>
+        <button class="btn-cancel" style="margin-top:15px; color: #888;"
+            onclick="window.history.back()">Decline</button>
+    </div>
+    {% endif %}
+
+    <script>
+        lucide.createIcons();
+
+        function finalizeAuth(platform) {
+            // Simulate the callback redirect
+            window.location.href = `/auth/${platform.toLowerCase()}/callback`;
+        }
+    </script>
+</body>
+
+</html>

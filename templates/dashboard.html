@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard | Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dashboard-body">
+
+    <div class="background-globes no-print">
+        <div class="cyber-grid"></div>
+        <div class="globe globe-1"></div>
+        <div class="globe globe-2"></div>
+    </div>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar no-print">
+            <div class="logo">CyberGuard</div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item"><i data-lucide="home"></i> Home</a>
+                <a href="/dashboard" class="nav-item active"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+                <a href="/resources" class="nav-item"><i data-lucide="book"></i> Resources</a>
+                <a href="/support" class="nav-item"><i data-lucide="heart-pulse"></i> Support</a>
+                <a href="/logout" class="nav-item logout"><i data-lucide="log-out"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <main class="dashboard-content">
+            <header class="dashboard-header">
+                <h1>Platform Analytics</h1>
+                <div class="header-actions no-print">
+                    <button onclick="window.print()" class="btn-primary"
+                        style="background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); color: white; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <i data-lucide="download" style="width:16px"></i> Export PDF
+                    </button>
+                    <div class="user-profile" style="margin-left: 20px;">
+                        <span>Admin User</span>
+                        <div class="avatar">A</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="stats-grid">
+                <div class="stat-card glass-card">
+                    <div class="stat-icon bullying"><i data-lucide="shield-alert"></i></div>
+                    <div class="stat-info">
+                        <h3>Flagged</h3>
+                        <p class="stat-value">{{ bullying_count }}</p>
+                    </div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon safe"><i data-lucide="shield-check"></i></div>
+                    <div class="stat-info">
+                        <h3>Safe Scans</h3>
+                        <p class="stat-value">{{ safe_count }}</p>
+                    </div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon total"><i data-lucide="activity"></i></div>
+                    <div class="stat-info">
+                        <h3>Total Scans</h3>
+                        <p class="stat-value">{{ total }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="chart-container glass-card">
+                    <h3>Risk Trends</h3>
+                    <div style="height: 250px;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container glass-card">
+                    <h3>Distribution</h3>
+                    <div style="height: 250px;">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-row"
+                style="display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 24px; margin-top: 24px;">
+                <div class="recent-list glass-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <h3>User Reports Queue</h3>
+                        <span class="badge bullying">{{ reports_count }} Pending</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Content Snippet</th>
+                                    <th>Reported Result</th>
+                                    <th>Time</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in reports %}
+                                <tr>
+                                    <td class="text-truncate">{{ report.text }}</td>
+                                    <td><span class="badge {{ report.result }}">{{ report.result }}</span></td>
+                                    <td>{{ report.timestamp }}</td>
+                                    <td><button onclick="alert('Reviewing content...')" class="btn-text-small"
+                                            style="color:var(--accent-color); border:none; background:none; cursor:pointer;">Review</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% if not reports %}
+                                <tr>
+                                    <td colspan="4"
+                                        style="text-align:center; padding:40px; color:var(--text-secondary);">No reports
+                                        pending review.</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <h3>Top Offensive Keywords</h3>
+                    <div class="words-list" style="margin-top: 20px;">
+                        {% for word, count in top_words %}
+                        <div class="word-item"
+                            style="display:flex; justify-content:space-between; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--glass-border);">
+                            <span style="font-weight:600; color:var(--danger-color)">{{ word }}</span>
+                            <span class="badge total"
+                                style="background: rgba(56, 189, 248, 0.1); color: var(--accent-color);">{{ count }}
+                                hits</span>
+                        </div>
+                        {% endfor %}
+                        {% if not top_words %}
+                        <p style="text-align:center; color:var(--text-secondary); padding:20px;">No keywords tracked
+                            yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="margin-top: 24px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h3><i data-lucide="users" style="color:var(--accent-color); vertical-align:middle; margin-right:10px;"></i> User Registry</h3>
+                    <span class="badge total">{{ all_users|length }} Registered</span>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Registration Date</th>
+                                <th>Last Activity</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in all_users %}
+                            <tr>
+                                <td style="font-weight:600;">{{ user.username }}</td>
+                                <td><span class="badge {{ 'bullying' if user.role == 'admin' else 'total' }}" 
+                                          style="{{ 'background:rgba(244,63,94,0.1); color:#f43f5e;' if user.role == 'admin' else '' }}">
+                                    {{ user.role.upper() }}
+                                </span></td>
+                                <td style="font-size:0.85rem; color:var(--text-secondary)">{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else 'N/A' }}</td>
+                                <td style="font-size:0.85rem; color:var(--accent-color); font-family:var(--font-data);">
+                                    {{ user.last_login.strftime('%Y-%m-%d %H:%M') if user.last_login else 'Never' }}
+                                </td>
+                                <td>
+                                    <button onclick="viewUserProfile({{ user.id }})" class="btn-text-small" 
+                                            style="color:var(--accent-color); border:none; background:none; cursor:pointer; font-weight:600;">View Profile</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="glass-card" style="margin-top: 24px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h3 style="display:flex; align-items:center; gap:10px;">
+                        <i data-lucide="zap" style="color:var(--accent-color)"></i> Real-Time Activity Monitor
+                    </h3>
+                    <span class="live-pulse-badge">
+                        <span class="pulse-dot"></span>
+                        LIVE
+                    </span>
+                </div>
+                <div id="liveActivityFeed" class="live-feed">
+                    <p style="text-align:center; color:var(--text-secondary); padding:20px;">Waiting for system
+                        activity...</p>
+                </div>
+            </div>
+
+            <div class="glass-card" style="margin-top: 24px;">
+                <h3>Activity Log</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Message</th>
+                                <th>Result</th>
+                                <th>Emotion</th>
+                                <th>Lang</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in history %}
+                            <tr>
+                                <td class="text-truncate" title="{{ item.text }}">{{ item.text }}</td>
+                                <td><span class="badge {{ item.result }}">{{ item.result }}</span></td>
+                                <td><span class="sentiment-tag {{ item.sentiment.lower() }}">{{ item.sentiment }}</span>
+                                </td>
+                                <td style="font-size:0.85rem; color:var(--text-secondary)">{{ item.language }}</td>
+                                <td>{{ item.timestamp.split(' ')[1] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            .dashboard-layout {
+                display: block;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .dashboard-content {
+                padding: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .glass-card {
+                background: white !important;
+                color: black !important;
+                border: 1px solid #ccc !important;
+                box-shadow: none !important;
+            }
+
+            .badge,
+            .sentiment-tag {
+                border: 1px solid #000;
+                color: #000 !important;
+                background: transparent !important;
+            }
+
+            body {
+                background: white;
+                color: black;
+            }
+        }
+
+        .live-pulse-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(244, 63, 94, 0.1);
+            color: #f43f5e;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #f43f5e;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(244, 63, 94, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0);
+            }
+        }
+
+        .live-feed-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+    <!-- Admin User Profile Modal -->
+    <div id="adminUserModal" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(8px);">
+        <div class="glass-card" style="width: 100%; max-width: 800px; max-height: 90vh; overflow-y: auto; padding: 0; position: relative; border-color: var(--accent-color);">
+            <div style="background: rgba(0, 242, 255, 0.05); padding: 30px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="margin: 0; display: flex; align-items: center; gap: 12px; color: var(--accent-color);">
+                        <i data-lucide="user-check"></i>
+                        <span id="modalUsername">User Intelligence</span>
+                    </h2>
+                    <p style="color: var(--text-secondary); margin-top: 5px; font-size: 0.9rem;">Comprehensive activity audit & profile dossier</p>
+                </div>
+                <button onclick="closeUserModal()" style="background: none; border: none; color: white; cursor: pointer; opacity: 0.7; transition: opacity 0.2s;"><i data-lucide="x"></i></button>
+            </div>
+            
+            <div style="padding: 30px;">
+                <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 30px;">
+                    <div class="stat-card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); padding: 15px; border-radius: 12px;">
+                        <p style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 5px;">Member Since</p>
+                        <h4 id="modalCreatedAt" style="margin:0; font-size: 1.1rem;">N/A</h4>
+                    </div>
+                    <div class="stat-card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); padding: 15px; border-radius: 12px;">
+                        <p style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 5px;">Total Scans</p>
+                        <h4 id="modalTotalScans" style="margin:0; font-size: 1.1rem;">0</h4>
+                    </div>
+                    <div class="stat-card" style="background: rgba(244, 63, 94, 0.05); border: 1px solid rgba(244, 63, 94, 0.2); padding: 15px; border-radius: 12px;">
+                        <p style="font-size: 0.75rem; text-transform: uppercase; color: #f43f5e; margin-bottom: 5px;">Flagged Activity</p>
+                        <h4 id="modalFlaggedScans" style="margin:0; font-size: 1.1rem; color: #f43f5e;">0</h4>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                    <div style="background: rgba(255,255,255,0.02); padding: 15px; border-radius: 12px;">
+                        <p style="font-size: 0.85rem; color: var(--text-secondary);"><i data-lucide="mail" style="width:14px; vertical-align:middle; margin-right:8px;"></i> Email: <span id="modalEmail" style="color:white">N/A</span></p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.02); padding: 15px; border-radius: 12px;">
+                        <p style="font-size: 0.85rem; color: var(--text-secondary);"><i data-lucide="shield" style="width:14px; vertical-align:middle; margin-right:8px;"></i> Role: <span id="modalRole" style="color:var(--accent-color); text-transform: uppercase; font-weight: bold;">USER</span></p>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 15px; font-size: 1.1rem; display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="clock" style="color: var(--accent-color)"></i> Recent Activity Log
+                </h3>
+                <div class="table-wrapper" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--glass-border); border-radius: 12px;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead style="position: sticky; top: 0; background: #020617; z-index: 1;">
+                            <tr>
+                                <th style="text-align: left; padding: 12px; font-size: 0.8rem; border-bottom: 1px solid var(--glass-border);">Message Snippet</th>
+                                <th style="text-align: left; padding: 12px; font-size: 0.8rem; border-bottom: 1px solid var(--glass-border);">Result</th>
+                                <th style="text-align: left; padding: 12px; font-size: 0.8rem; border-bottom: 1px solid var(--glass-border);">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalActivityBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div style="padding: 20px 30px; background: rgba(255,255,255,0.02); display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid var(--glass-border);">
+                <button onclick="closeUserModal()" class="btn-primary" style="background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); color: white;">Close Dossier</button>
+                <button onclick="alert('Administrative enforcement actions are locked in this demo.')" class="btn-primary" style="background: var(--danger-color); border: none;">Restrict Account</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function viewUserProfile(userId) {
+            const modal = document.getElementById('adminUserModal');
+            modal.classList.remove('hidden');
+            
+            // Show loading states
+            document.getElementById('modalUsername').textContent = "Loading Profile...";
+            document.getElementById('modalActivityBody').innerHTML = '<tr><td colspan="3" style="text-align:center; padding:30px; color:var(--text-secondary);">Accessing encrypted archives...</td></tr>';
+
+            try {
+                const response = await fetch(`/api/admin/user-profile/${userId}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert(data.error);
+                    closeUserModal();
+                    return;
+                }
+
+                document.getElementById('modalUsername').textContent = data.display_name;
+                document.getElementById('modalEmail').textContent = data.email;
+                document.getElementById('modalRole').textContent = data.role;
+                document.getElementById('modalCreatedAt').textContent = data.created_at;
+                document.getElementById('modalTotalScans').textContent = data.total_scans;
+                document.getElementById('modalFlaggedScans').textContent = data.flagged_scans;
+
+                const tableBody = document.getElementById('modalActivityBody');
+                tableBody.innerHTML = '';
+
+                if (data.history.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:30px; color:var(--text-secondary);">No activity logs found for this user.</td></tr>';
+                } else {
+                    data.history.forEach(item => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td style="padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem;" class="text-truncate" title="${item.text}">${item.text}</td>
+                            <td style="padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05);"><span class="badge ${item.result}">${item.result}</span></td>
+                            <td style="padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.8rem; color: var(--text-secondary);">${item.timestamp.split(' ')[0]}</td>
+                        `;
+                        tableBody.appendChild(tr);
+                    });
+                }
+                
+                if (window.lucide) lucide.createIcons();
+            } catch (e) {
+                console.error("Failed to fetch user profile", e);
+                alert("Critical system error: Failed to retrieve user intelligence.");
+                closeUserModal();
+            }
+        }
+
+        function closeUserModal() {
+            document.getElementById('adminUserModal').classList.add('hidden');
+        }
+
+        lucide.createIcons();
+
+        // Trend Chart
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({ length: Number("{{ trends_count }}") }, (_, i) => `Scan ${i + 1}`),
+                datasets: [{
+                    label: 'Bullying Flagged',
+                    data: JSON.parse('{{ trends | tojson }}'),
+                    borderColor: '#f43f5e',
+                    backgroundColor: 'rgba(244, 63, 94, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                    y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true }
+                }
+            }
+        });
+
+        // Distribution Chart
+        const distCtx = document.getElementById('distributionChart').getContext('2d');
+        new Chart(distCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Bullying', 'Safe'],
+                datasets: [{
+                    data: [Number("{{ bullying_count }}"), Number("{{ safe_count }}")],
+                    backgroundColor: ['#f43f5e', '#10b981'],
+                    borderColor: 'rgba(255, 255, 255, 0.1)',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right', labels: { color: '#f8fafc', font: { family: 'Outfit' } } }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // Real-time Polling logic
+        let lastCheckTime = new Date().toISOString();
+
+        async function pollActivity() {
+            try {
+                const response = await fetch(`/api/latest-detections?since=${lastCheckTime}`);
+                const data = await response.json();
+
+                if (data && data.length > 0) {
+                    const feed = document.getElementById('liveActivityFeed');
+                    const placeholder = feed.querySelector('p');
+                    if (placeholder) placeholder.remove();
+
+                    data.reverse().forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = 'live-feed-item';
+                        div.innerHTML = `
+                            <div class="stat-icon ${item.result}" style="width:32px; height:32px; font-size:14px; flex-shrink:0;">
+                                <i data-lucide="${item.result === 'bullying' ? 'shield-alert' : 'shield-check'}"></i>
+                            </div>
+                            <div style="flex:1; overflow:hidden;">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                                    <span style="font-size:0.85rem; font-weight:600;">${item.user}</span>
+                                    <span style="font-size:0.75rem; color:var(--text-secondary);">${item.timestamp.split(' ')[1]}</span>
+                                </div>
+                                <p style="font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-secondary); margin:0;" title="${item.text}">
+                                    ${item.text}
+                                </p>
+                            </div>
+                            <div class="sentiment-tag ${item.sentiment.toLowerCase()}" style="font-size:10px; padding:2px 6px;">
+                                ${item.sentiment}
+                            </div>
+                        `;
+                        feed.prepend(div);
+                        if (feed.children.length > 5) {
+                            feed.removeChild(feed.lastChild);
+                        }
+                    });
+
+                    if (window.lucide) lucide.createIcons();
+
+                    // Update last check time to the latest entry's timestamp
+                    // The API returns most recent first, so data[0] is the latest
+                    // This prevents data loss from clock skew between server and client
+                    lastCheckTime = data[0].timestamp.replace(' ', 'T');
+                }
+            } catch (e) {
+                console.error("Polling failed", e);
+            }
+        }
+
+        setInterval(pollActivity, 3000);
+    </script>
+</body>
+
+</html>

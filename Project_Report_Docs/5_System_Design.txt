@@ -1,0 +1,22 @@
+### 5. SYSTEM DESIGN
+
+#### 5.1 INTRODUCTION
+The design follows a Model-View-Controller (MVC) derived architecture—leveraging Flask routes as controllers, Jinja2/HTML templates as views, and SQLAlchemy representations as models.
+
+#### 5.2 INPUT DESIGN
+Focuses on securing and streamlining data entry. Objectives include high accuracy, minimizing user effort, immediate validation, system security, and optimized speed. Sanitization handles SQL injection and XSS defenses at the entry point.
+
+#### 5.3 OUTPUT DESIGN
+Transforms raw ML data into human-centric information using semantic badges (Green/Safe, Red/Threats), dynamic dashboards with glassmorphism, structured AI chat responses, and administrative aggregate reports.
+
+#### 5.4 DATABASE DESIGN (ORM Models)
+Interconnected tables managed via SQLAlchemy:
+1. users (id, username, password, email, role, created_at)
+2. detection_history (id, user_id, text, result, confidence, sentiment, timestamp)
+3. social_profiles (id, user_id, platform, handle, access_token, last_sync)
+4. social_comments (id, user_id, platform, author, text, classification, threat_level, timestamp)
+5. offensive_words (id, word, count)
+6. reported_messages (id, user_id, text, result, timestamp)
+
+#### 5.5 DATA FLOW DIAGRAM (DFD)
+1. User provides Text -> 2. Text preprocessing -> 3. NLP Model Classification -> 4. Tone Analysis -> 5. Hybrid Rule Engine Override -> 6. Result stored in DB -> 7. Result displayed to User.

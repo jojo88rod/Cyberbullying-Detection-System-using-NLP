@@ -1,0 +1,35 @@
+### 6. CODING (CORE LOGIC)
+
+#### 6.1 MACHINE LEARNING INITIALIZATION
+```python
+vectorizer = TfidfVectorizer(stop_words='english', ngram_range=(1, 2))
+X_train = vectorizer.fit_transform(texts)
+model = MultinomialNB(alpha=0.1)
+model.fit(X_train, labels)
+```
+
+#### 6.2 ADVANCED TONE ANALYSIS
+```python
+def analyze_advanced_tone(text):
+    # Logic to detect sarcasm, anger, and negation...
+    # Returns emotion (Positive, Negative, Angry, Sarcastic)
+```
+
+#### 6.3 MAIN PREDICTION API ROUTE
+```python
+@app.route('/predict', methods=['POST'])
+def predict():
+    # Vectorize input, predict using ML model,
+    # override with Tone Analysis, log to Database,
+    # and return JSON result to Frontend.
+```
+
+#### 6.4 DATABASE ORM DEFINITION (models.py)
+```python
+class User(db.Model): ...
+class SocialProfile(db.Model): ...
+class SocialComment(db.Model): ...
+class DetectionHistory(db.Model): ...
+class ReportedMessage(db.Model): ...
+class OffensiveWord(db.Model): ...
+```

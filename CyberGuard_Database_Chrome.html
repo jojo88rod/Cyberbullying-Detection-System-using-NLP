@@ -1,0 +1,265 @@
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CyberGuard | Database Explorer</title>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+        <style>
+            :root {
+                --bg: #0f172a;
+                --panel: #1e293b;
+                --accent: #3b82f6;
+                --text: #f8fafc;
+                --text-dim: #94a3b8;
+                --border: #334155;
+            }
+            body {
+                font-family: 'Inter', sans-serif;
+                background: var(--bg);
+                color: var(--text);
+                margin: 0;
+                padding: 40px;
+                line-height: 1.6;
+            }
+            .container {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+            header {
+                margin-bottom: 40px;
+                border-bottom: 1px solid var(--border);
+                padding-bottom: 20px;
+            }
+            h1 { margin: 0; font-size: 2rem; color: var(--accent); }
+            .status { font-size: 0.9rem; color: var(--text-dim); }
+            
+            .table-card {
+                background: var(--panel);
+                border-radius: 12px;
+                border: 1px solid var(--border);
+                margin-bottom: 30px;
+                overflow: hidden;
+                box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            }
+            .table-header {
+                padding: 16px 24px;
+                background: rgba(255, 255, 255, 0.03);
+                border-bottom: 1px solid var(--border);
+                font-weight: 600;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .badge {
+                background: var(--accent);
+                font-size: 0.75rem;
+                padding: 2px 8px;
+                border-radius: 999px;
+            }
+            
+            .table-scroll { overflow-x: auto; }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                text-align: left;
+            }
+            th {
+                padding: 12px 24px;
+                font-size: 0.8rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: var(--text-dim);
+                border-bottom: 1px solid var(--border);
+            }
+            td {
+                padding: 12px 24px;
+                font-size: 0.9rem;
+                border-bottom: 1px solid var(--border);
+            }
+            tr:last-child td { border-bottom: none; }
+            tr:hover td { background: rgba(255, 255, 255, 0.02); }
+            
+            .empty { padding: 40px; text-align: center; color: var(--text-dim); font-style: italic; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <header>
+                <h1>CyberGuard Database Explorer 🛡️</h1>
+                <p class="status">Live Snapshot Generated: 2026-03-05 10:14:48</p>
+            </header>
+    
+            <div class="table-card">
+                <div class="table-header">
+                    <span>Table: users</span>
+                    <span class="badge">2 Rows</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>id</th><th>username</th><th>password</th><th>email</th><th>display_name</th><th>role</th><th>created_at</th><th>youtube_handle</th><th>instagram_handle</th><th>facebook_handle</th><th>tiktok_handle</th><th>is_connected</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        <tr><td>1</td><td>admin</td><td>••••••••</td><td>admin@cyberguard.com</td><td>Administrator</td><td>admin</td><td>2026-02-17 10:45:15.250769</td><td><span style="opacity:0.3">NULL</span></td><td><span style="opacity:0.3">NULL</span></td><td><span style="opacity:0.3">NULL</span></td><td><span style="opacity:0.3">NULL</span></td><td>0</td></tr><tr><td>2</td><td>tester</td><td>••••••••</td><td>tester@cyberguard.com</td><td>Demo Tester</td><td>user</td><td>2026-02-17 10:45:15.262726</td><td><span style="opacity:0.3">NULL</span></td><td><span style="opacity:0.3">NULL</span></td><td><span style="opacity:0.3">NULL</span></td><td><span style="opacity:0.3">NULL</span></td><td>0</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        
+            <div class="table-card">
+                <div class="table-header">
+                    <span>Table: offensive_words</span>
+                    <span class="badge">5 Rows</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>id</th><th>word</th><th>count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        <tr><td>1</td><td>stupid</td><td>6</td></tr><tr><td>2</td><td>loser</td><td>2</td></tr><tr><td>3</td><td>idiot</td><td>5</td></tr><tr><td>4</td><td>ugly</td><td>2</td></tr><tr><td>5</td><td>annoying</td><td>1</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        
+            <div class="table-card">
+                <div class="table-header">
+                    <span>Table: detection_history</span>
+                    <span class="badge">18 Rows</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>id</th><th>user_id</th><th>text</th><th>result</th><th>confidence</th><th>sentiment</th><th>language</th><th>timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        <tr><td>1</td><td><span style="opacity:0.3">NULL</span></td><td>You are such a loser, nobody likes you</td><td>bullying</td><td>87.3</td><td>Negative</td><td>English</td><td>2026-02-17 10:45:15.283708</td></tr><tr><td>2</td><td><span style="opacity:0.3">NULL</span></td><td>Great work on the presentation!</td><td>non-bullying</td><td>92.1</td><td>Positive</td><td>English</td><td>2026-02-17 10:45:15.283708</td></tr><tr><td>3</td><td><span style="opacity:0.3">NULL</span></td><td>Shut up, you idiot!</td><td>bullying</td><td>68.9</td><td>Angry</td><td>English</td><td>2026-02-17 10:45:15.283708</td></tr><tr><td>4</td><td><span style="opacity:0.3">NULL</span></td><td>Yeah right, you are such a genius loser</td><td>bullying</td><td>68.9</td><td>Sarcastic</td><td>English</td><td>2026-02-17 10:45:15.283708</td></tr><tr><td>5</td><td><span style="opacity:0.3">NULL</span></td><td>This is a great day!</td><td>non-bullying</td><td>76.5</td><td>Positive</td><td>English</td><td>2026-02-17 10:45:15.283708</td></tr><tr><td>6</td><td><span style="opacity:0.3">NULL</span></td><td>Stop being so annoying and ugly</td><td>bullying</td><td>85.2</td><td>Angry</td><td>English</td><td>2026-02-17 10:45:15.283708</td></tr><tr><td>7</td><td><span style="opacity:0.3">NULL</span></td><td>I love this community, everyone is so kind</td><td>non-bullying</td><td>94.7</td><td>Positive</td><td>English</td><td>2026-02-17 10:45:15.283708</td></tr><tr><td>8</td><td><span style="opacity:0.3">NULL</span></td><td>You are stupid and worthless</td><td>bullying</td><td>91.4</td><td>Negative</td><td>English</td><td>2026-02-17 10:45:15.283708</td></tr><tr><td>9</td><td>1</td><td>good morning</td><td>non-bullying</td><td>64.33</td><td>Positive</td><td>English</td><td>2026-02-17 11:13:33.749826</td></tr><tr><td>10</td><td>1</td><td>you are stupid idiot</td><td>bullying</td><td>58.74</td><td>Negative</td><td>English</td><td>2026-02-17 11:14:29.213987</td></tr><tr><td>11</td><td>1</td><td>you are stupid idiot</td><td>bullying</td><td>58.74</td><td>Negative</td><td>English</td><td>2026-02-17 11:14:40.591689</td></tr><tr><td>12</td><td>1</td><td>fuck of idiot</td><td>bullying</td><td>61.51</td><td>Negative</td><td>English</td><td>2026-02-17 11:15:28.037203</td></tr><tr><td>13</td><td>1</td><td>you are such a good person</td><td>non-bullying</td><td>60.35</td><td>Positive</td><td>English</td><td>2026-02-17 11:15:55.151688</td></tr><tr><td>14</td><td>2</td><td>you are such a good person</td><td>non-bullying</td><td>60.35</td><td>Positive</td><td>English</td><td>2026-02-17 11:17:59.117695</td></tr><tr><td>15</td><td>2</td><td>you are stupid</td><td>non-bullying</td><td>54.31</td><td>Negative</td><td>English</td><td>2026-02-17 11:18:21.499971</td></tr><tr><td>16</td><td>2</td><td>you are stupid idiot</td><td>bullying</td><td>58.74</td><td>Negative</td><td>English</td><td>2026-02-17 11:18:36.522303</td></tr><tr><td>17</td><td>2</td><td>good morning</td><td>non-bullying</td><td>64.33</td><td>Positive</td><td>English</td><td>2026-02-17 11:18:59.257648</td></tr><tr><td>18</td><td>2</td><td>hi</td><td>non-bullying</td><td>57.69</td><td>Neutral</td><td>English</td><td>2026-02-17 11:19:11.308180</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        
+            <div class="table-card">
+                <div class="table-header">
+                    <span>Table: reported_messages</span>
+                    <span class="badge">3 Rows</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>id</th><th>user_id</th><th>text</th><th>result</th><th>timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        <tr><td>1</td><td><span style="opacity:0.3">NULL</span></td><td>Yeah right, you are such a genius loser</td><td>bullying</td><td>2026-02-17 10:45:15.287955</td></tr><tr><td>2</td><td><span style="opacity:0.3">NULL</span></td><td>This is a great day!</td><td>non-bullying</td><td>2026-02-17 10:45:15.287955</td></tr><tr><td>3</td><td><span style="opacity:0.3">NULL</span></td><td>Stop being so annoying and ugly</td><td>bullying</td><td>2026-02-17 10:45:15.287955</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        
+            <div class="table-card">
+                <div class="table-header">
+                    <span>Table: admins</span>
+                    <span class="badge">0 Rows</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>id</th><th>name</th><th>email</th><th>username</th><th>email_verified_at</th><th>image</th><th>password</th><th>remember_token</th><th>created_at</th><th>updated_at</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        
+                            <tr>
+                                <td colspan="10" class="empty">This table is currently empty.</td>
+                            </tr>
+            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        
+            <div class="table-card">
+                <div class="table-header">
+                    <span>Table: admin_notifications</span>
+                    <span class="badge">0 Rows</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>id</th><th>user_id</th><th>title</th><th>read_status</th><th>click_url</th><th>created_at</th><th>updated_at</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        
+                            <tr>
+                                <td colspan="7" class="empty">This table is currently empty.</td>
+                            </tr>
+            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        
+            <div class="table-card">
+                <div class="table-header">
+                    <span>Table: commission_logs</span>
+                    <span class="badge">0 Rows</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>id</th><th>from_id</th><th>to_id</th><th>level</th><th>amount</th><th>type</th><th>details</th><th>trx</th><th>created_at</th><th>updated_at</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        
+                            <tr>
+                                <td colspan="10" class="empty">This table is currently empty.</td>
+                            </tr>
+            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        
+            <div class="table-card">
+                <div class="table-header">
+                    <span>Table: frontends</span>
+                    <span class="badge">0 Rows</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>id</th><th>data_keys</th><th>data_values</th><th>created_at</th><th>updated_at</th><th>status</th><th>gateway_parameters</th><th>supported_currencies</th><th>crypto</th><th>extra</th><th>description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        
+                            <tr>
+                                <td colspan="11" class="empty">This table is currently empty.</td>
+                            </tr>
+            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        
+        </div>
+    </body>
+    </html>
+    

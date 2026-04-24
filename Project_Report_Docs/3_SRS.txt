@@ -1,0 +1,33 @@
+### 3. SOFTWARE REQUIREMENT SPECIFICATION (SRS)
+
+#### 3.1 INTRODUCTION
+This Software Requirement Specification (SRS) provides a comprehensive overview of the software requirements for the predefined CyberGuard system. It defines the functional and non-functional requirements, external interfaces, and the overall scope of the project.
+
+#### 3.2 OVERALL DESCRIPTION
+CyberGuard is envisioned as an independent, scalable web application deployed via a centralized server. It operates within a client-server architecture where the client (a web browser) communicates with a Python-based Flask server. 
+
+#### 3.3 SPECIFIC REQUIREMENT: DEFINITION
+The Specific Requirement section is the most technical part of the SRS. It moves away from generalities and provides the exact technical details required for the system to interface with its environment (users, hardware, and other software).
+
+#### 3.4 FUNCTIONAL REQUIREMENTS
+* User Authentication & Profile Management
+* Real-Time Cyberbullying Detection (NLP Classification)
+* Social Media Monitoring & Synchronization (Simulated OAuth)
+* AI Support Hub & Victim Guidance (7-Step Reporting Guide)
+* Historical Logging and Reporting (Detection History)
+* Administrative Oversight (Admin Dashboard)
+
+#### 3.5 NON-FUNCTIONAL REQUIREMENTS
+* Performance (Sub-2s classification)
+* Reliability and Accuracy (Atomic DB commits)
+* Security and Privacy (Signed sessions, Input sanitization)
+* Usability and Accessibility (Responsive design, Glassmorphism)
+* Maintainability and Scalability (Modular architecture)
+
+#### 3.1.3 DEFINITIONS, ACRONYMS AND ABBREVIATIONS
+* NLP: Natural Language Processing
+* ML: Machine Learning
+* TF-IDF: Term Frequency-Inverse Document Frequency
+* MVC: Model-View-Controller
+* WSGI: Web Server Gateway Interface
+* OAuth: Open Authorization
